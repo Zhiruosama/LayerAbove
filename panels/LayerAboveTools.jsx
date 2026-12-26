@@ -64,16 +64,24 @@
       alert("请先打开一个合成。");
       return;
     }
-    var ref = getTopmostSelectedLayer(comp);
-    if (!ref) {
-      alert("请选中一个图层。");
+    var layers = getSelectedLayersOrdered(comp);
+    if (layers.length === 0) {
+      alert("请选中至少一个图层。");
       return;
     }
     app.beginUndoGroup("上方创建调整图层");
     try {
-      var dur = ref.outPoint - ref.inPoint;
-      var adj = createAdjustmentLayer(comp, dur, "调整图层");
-      alignTimeAndMoveAbove(comp, adj, ref);
+      var start = layers[0].inPoint;
+      var end = layers[0].outPoint;
+      var i;
+      for (i = 1; i < layers.length; i++) {
+        start = Math.min(start, layers[i].inPoint);
+        end = Math.max(end, layers[i].outPoint);
+      }
+      var adj = createAdjustmentLayer(comp, end - start, "调整图层");
+      adj.inPoint = start;
+      adj.outPoint = end;
+      adj.moveBefore(layers[0]);
     } catch (e) {
       alert("错误: " + e.toString());
     } finally {
@@ -222,7 +230,7 @@
     var btnAdj = body.add("button", undefined, "等长调整图层");
     var btnSolid = body.add("button", undefined, "等长白色固态层");
     btnAdj.helpTip =
-      "在参考图层上方创建调整图层，入点与出点与其一致。需至少选中一个图层。";
+      "在所选图层的最上方创建一个调整图层，从最早的入点延伸到最晚的出点。";
     btnSolid.helpTip =
       "在参考图层上方创建全尺寸白色固态层，时长与其一致。需至少选中一个图层。";
 
@@ -247,7 +255,7 @@
     var hint = w.add(
       "statictext",
       undefined,
-      "说明：多选时以最上层已选图层为参考；空对象按钮会将所选图层全部挂到新空对象下。",
+      "说明：多选时，等长调整层从最早入点延伸到最晚出点。空对象会成为所有选中层的父层。",
       {
         multiline: true,
       }
