@@ -192,7 +192,8 @@
 
   function buildUI(root) {
     var isPanel = root instanceof Panel;
-    var w = isPanel ? root : new Window("palette", "图层上方工具", undefined, { resizeable: true });
+    var panelTitle = "Layer Above Tools";
+    var w = isPanel ? root : new Window("palette", panelTitle, undefined, { resizeable: true });
     w.orientation = "column";
     w.alignChildren = ["fill", "top"];
     w.spacing = 0;
@@ -204,7 +205,7 @@
     head.spacing = 4;
     head.margins = [0, 0, 0, 14];
 
-    var title = head.add("statictext", undefined, "图层上方工具");
+    var title = head.add("statictext", undefined, panelTitle);
     title.justify = "center";
     try {
       title.graphics.font = ScriptUI.newFont(
@@ -214,7 +215,7 @@
       );
     } catch (eTf) {}
 
-    var sub = head.add("statictext", undefined, "所选图层或当前时间", { multiline: false });
+    var sub = head.add("statictext", undefined, "Selected Layers or Current Time");
     sub.justify = "center";
     try {
       sub.graphics.font = ScriptUI.newFont(
@@ -229,16 +230,6 @@
     body.alignChildren = ["fill", "top"];
     body.spacing = 10;
 
-    var lab1 = body.add("statictext", undefined, "所选图层上方");
-    lab1.justify = "left";
-    try {
-      lab1.graphics.font = ScriptUI.newFont(
-        "dialog",
-        10,
-        ScriptUI.FontStyle.BOLD
-      );
-    } catch (eL1) {}
-
     var btnAdj = body.add("button", undefined, "等长调整图层");
     var btnSolid = body.add("button", undefined, "等长白色固态层");
     btnAdj.helpTip =
@@ -250,31 +241,9 @@
     btnNull.helpTip =
       "在最上层已选图层上方新建空对象（时长对齐），图层名由 AE 按语言自动递增（如「空 1」或 Null 1）；所选图层全部设为该空对象的子层。";
 
-    var lab2 = body.add("statictext", undefined, "当前时间");
-    lab2.justify = "left";
-    try {
-      lab2.graphics.font = ScriptUI.newFont(
-        "dialog",
-        10,
-        ScriptUI.FontStyle.BOLD
-      );
-    } catch (eL2) {}
-
     var btnOneFrame = body.add("button", undefined, "单帧调整图层");
     btnOneFrame.helpTip =
       "在当前时间插入仅一帧的调整图层。可选中图层以决定叠放顺序。";
-
-    var hint = w.add(
-      "statictext",
-      undefined,
-      "说明：多选时，等长调整层从最早入点延伸到最晚出点。空对象会成为所有选中层的父层。",
-      {
-        multiline: true,
-      }
-    );
-    hint.justify = "left";
-    hint.characters = 26;
-    hint.margins = [0, 14, 0, 0];
 
     var buttons = [btnAdj, btnSolid, btnNull, btnOneFrame];
 
@@ -307,31 +276,10 @@
       var cw = w.size.width;
       var btnH = 48;
       if (cw >= 40 && ch >= 80) {
-        var headBlock = 76;
-        var hintBlock = 52;
-        var l1 = 16;
-        var l2 = 16;
-        try {
-          if (head.size && head.size.height > 0) {
-            headBlock = head.size.height + head.margins.bottom;
-          }
-          if (hint.size && hint.size.height > 0) {
-            hintBlock = hint.size.height + hint.margins.top;
-          }
-          if (lab1.size && lab1.size.height > 0) l1 = lab1.size.height;
-          if (lab2.size && lab2.size.height > 0) l2 = lab2.size.height;
-        } catch (eSz) {}
-
-        var fixed =
-          w.margins.top +
-          w.margins.bottom +
-          headBlock +
-          hintBlock +
-          l1 +
-          l2 +
-          body.spacing * 5 +
-          8;
-        btnH = Math.floor((ch - fixed) / 4);
+        var headerHeight = head.size && head.size.height > 0 ? head.size.height : 56;
+        var gaps = body.spacing * (buttons.length - 1);
+        var available = ch - w.margins.top - w.margins.bottom - headerHeight - gaps;
+        btnH = Math.floor(available / buttons.length);
         if (btnH < 42) btnH = 42;
         if (btnH > 88) btnH = 88;
       }

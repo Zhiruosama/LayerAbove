@@ -72,7 +72,7 @@ C:\Program Files\Adobe\Adobe After Effects 20xx\Support Files\Scripts\ScriptUI P
 
 ## 界面与三个功能
 
-面板标题区为 **「图层上方工具」**，副标题为 **「所选图层或当前时间」**。主体分两块标签：**所选图层上方**、**当前时间**。
+面板顶部显示 **Layer Above Tools** 和 **Selected Layers or Current Time**。下方依次排列四个中文按钮，鼠标悬停可查看各自的说明。
 
 ### 1. 等长调整图层
 
