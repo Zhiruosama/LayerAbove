@@ -117,8 +117,8 @@
       var dur = ref.outPoint - ref.inPoint;
       if (dur <= 0) dur = comp.frameDuration;
       var solid = comp.layers.addSolid(
-        [1, 1, 1],
-        "白固态层",
+        [0, 0, 0],
+        "黑色固态层",
         comp.width,
         comp.height,
         comp.pixelAspect,
@@ -230,46 +230,19 @@
     body.alignChildren = ["fill", "top"];
     body.spacing = 10;
 
-    var btnAdj = body.add("button", undefined, "等长调整图层");
-    var btnSolid = body.add("button", undefined, "等长白色固态层");
-    btnAdj.helpTip =
-      "在所选图层的最上方创建一个调整图层，从最早的入点延伸到最晚的出点。";
-    btnSolid.helpTip =
-      "在参考图层上方创建全尺寸白色固态层，时长与其一致。需至少选中一个图层。";
+    var btnAdj = body.add("button", undefined, "Adjustment");
+    btnAdj.helpTip = "Add one adjustment layer spanning the selection.";
 
-    var btnNull = body.add("button", undefined, "空对象（绑定父子）");
-    btnNull.helpTip =
-      "在最上层已选图层上方新建空对象（时长对齐），图层名由 AE 按语言自动递增（如「空 1」或 Null 1）；所选图层全部设为该空对象的子层。";
+    var btnSolid = body.add("button", undefined, "Black Solid");
+    btnSolid.helpTip = "Match the timing of the top selected layer.";
 
-    var btnOneFrame = body.add("button", undefined, "单帧调整图层");
-    btnOneFrame.helpTip =
-      "在当前时间插入仅一帧的调整图层。可选中图层以决定叠放顺序。";
+    var btnNull = body.add("button", undefined, "Parent to Null");
+    btnNull.helpTip = "Parent selected layers to a new null.";
+
+    var btnOneFrame = body.add("button", undefined, "1-Frame Adj.");
+    btnOneFrame.helpTip = "Add a one-frame adjustment layer at the playhead.";
 
     var buttons = [btnAdj, btnSolid, btnNull, btnOneFrame];
-
-    function fontSizeForButtonHeight(h) {
-      var s = Math.round(12 + (h - 44) * 0.11);
-      if (s < 12) s = 12;
-      if (s > 18) s = 18;
-      return s;
-    }
-
-    function applyButtonMetrics(btnH) {
-      var i;
-      for (i = 0; i < buttons.length; i++) {
-        buttons[i].preferredSize = [-1, btnH];
-        buttons[i].minimumSize = [0, 40];
-        try {
-          if (buttons[i].graphics) {
-            buttons[i].graphics.font = ScriptUI.newFont(
-              "dialog",
-              fontSizeForButtonHeight(btnH),
-              ScriptUI.FontStyle.BOLD
-            );
-          }
-        } catch (eBf) {}
-      }
-    }
 
     function syncLayout() {
       var ch = w.size.height;
@@ -283,7 +256,10 @@
         if (btnH < 42) btnH = 42;
         if (btnH > 88) btnH = 88;
       }
-      applyButtonMetrics(btnH);
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].preferredSize = [-1, btnH];
+        buttons[i].minimumSize = [0, 40];
+      }
     }
 
     btnAdj.onClick = onAddAdjustmentAbove;
