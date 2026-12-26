@@ -245,7 +245,7 @@
     function syncLayout() {
       var cw = w.size && w.size.width > 0 ? w.size.width : 300;
       var ch = w.size && w.size.height > 0 ? w.size.height : 360;
-      var side = Math.min(18, Math.floor(cw / 16));
+      var side = Math.min(18, Math.floor(cw / 14));
       var pad = ch >= 280 ? 16 : ch >= 190 ? 8 : 4;
       var gap = ch >= 280 ? 10 : ch >= 190 ? 6 : 3;
       var top = pad;
@@ -255,12 +255,15 @@
       title.visible = showTitle;
       if (showTitle) {
         fitTitle(width - 6);
-        title.bounds = [side, top, cw - side, top + 24];
-        top += 24 + gap;
+        var titleH = title.preferredSize && title.preferredSize.height > 0
+          ? title.preferredSize.height : 18;
+        title.bounds = [side, top, cw - side, top + titleH];
+        top += titleH + (ch >= 280 ? 14 : gap);
       }
 
+      // 保持原生按钮的紧凑高度，面板变高时把余量留在底部。
       var available = ch - top - pad - gap * (buttons.length - 1);
-      var btnH = Math.max(1, Math.min(88, Math.floor(available / buttons.length)));
+      var btnH = Math.max(1, Math.min(40, Math.floor(available / buttons.length)));
       for (var i = 0; i < buttons.length; i++) {
         buttons[i].fit(width - 24);
         buttons[i].control.bounds = [side, top, cw - side, top + btnH];
