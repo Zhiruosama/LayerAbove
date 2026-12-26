@@ -1,171 +1,62 @@
-# LayerAbove
+<h1 align="center"><img src="docs/icon.svg" alt="" width="36" align="absmiddle"> LayerAbove</h1>
 
-面向 **Adobe After Effects** 的小工具：在**当前选中图层上方**快速创建**等长**的调整类图层或固态层，或在**时间指示器（CTI）**位置插入**单帧**调整层。脚本为 **ExtendScript（.jsx）**，带 **ScriptUI** 面板界面。
+<p align="center">在 After Effects 里，一键给多个镜头加调整层。</p>
 
-**仓库**：<https://github.com/Zhiruosama/LayerAbove>
+<p align="center">
+  <a href="./panels/LayerAboveTools.jsx"><strong>获取 JSX 脚本</strong></a> &nbsp;·&nbsp;
+  <a href="#快速开始">快速开始</a> &nbsp;·&nbsp;
+  <a href="https://github.com/Zhiruosama/LayerAbove/issues">反馈问题</a>
+</p>
 
----
+![时间轴示意：选中三个错开的镜头，点击 Adjustment，在上方生成一条从第 1 秒到第 7 秒的调整层。](docs/adjustment.svg)
 
-## 目录
+<p align="center">选中三个镜头，点击 <strong>Adjustment</strong>。从第 1 秒到第 7 秒，自动对齐两端。</p>
 
-- [能做什么](#能做什么)
-- [环境要求](#环境要求)
-- [安装方式](#安装方式)
-- [面板按钮](#面板按钮)
-- [行为细则（建议通读）](#行为细则建议通读)
-- [界面与交互说明](#界面与交互说明)
-- [常见问题](#常见问题)
-- [仓库结构](#仓库结构)
-- [参与与许可](#参与与许可)
+## 快速开始
 
----
+1. 打开 [LayerAboveTools.jsx](./panels/LayerAboveTools.jsx)，点击右上角的 **Download raw file**。只需这一个文件。
+2. 在 AE 中打开合成，选择 **文件 → 脚本 → 运行脚本文件…**，打开刚下载的 `.jsx`。
+3. 选中几个图层，点击 **Adjustment**。试完按 `Ctrl + Z` 或 `⌘ + Z` 即可撤销。
 
-## 能做什么
+<details>
+<summary><strong>安装为可停靠面板</strong>（Windows / macOS）</summary>
 
-| 能力 | 说明 |
-|------|------|
-| Adjustment | 在所选图层上方新建一个调整层，覆盖从最早入点到最晚出点的整个时段。 |
-| Black Solid | 在最上方的选中图层之上新建黑色固态层，入点和出点与该层一致。 |
-| Parent to Null | 新建一个空对象，作为所有选中图层的父层。 |
-| 1-Frame Adj. | 在当前时间插入一帧调整层，使用 AE 的默认调整层标签颜色。 |
+把 `LayerAboveTools.jsx` 复制到 AE 安装目录下的 `ScriptUI Panels` 文件夹。请将下方的 `<版本>` 换成实际版本号。
 
-所有操作均包在 **撤销组（Undo Group）** 中，便于一次撤销。
-
----
-
-## 环境要求
-
-- **Adobe After Effects**（需支持脚本中的 `ScriptUI`、`CompItem`、`AVLayer.adjustmentLayer` 等 API）。
-- 脚本未使用 CEP / Node，**无需**额外扩展运行时。
-
-> **说明**：部分旧版 AE 的脚本接口中**没有** `LayerCollection.addAdjLayer`。本仓库实现改为：`addSolid` 全画面固态 + `adjustmentLayer = true`，与「调整图层」在合成中的用途等效。
-
----
-
-## 安装方式
-
-### 方式 A：作为可停靠面板（推荐）
-
-1. 将仓库中的 **`panels/LayerAboveTools.jsx`** 复制到 AE 的 **ScriptUI Panels** 目录。
-2. **完全退出** After Effects 后重新启动。
-3. 菜单栏：**窗口（Window）** 下找到与脚本同名的面板（如 **LayerAboveTools**），勾选打开。
-
-**Windows** 典型路径（版本号与安装盘符请按本机修改）：
+**Windows**
 
 ```text
-C:\Program Files\Adobe\Adobe After Effects 20xx\Support Files\Scripts\ScriptUI Panels\
+C:\Program Files\Adobe\Adobe After Effects <版本>\Support Files\Scripts\ScriptUI Panels\
 ```
 
-**macOS** 典型路径：
+**macOS**
 
 ```text
-/Applications/Adobe After Effects 20xx/Scripts/ScriptUI Panels/
+/Applications/Adobe After Effects <版本>/Scripts/ScriptUI Panels/
 ```
 
-### 方式 B：临时运行（浮动窗口）
+首次安装后重启 AE，从 **窗口 → LayerAboveTools.jsx** 打开，再拖到想停靠的位置。
 
-1. 菜单：**文件 > 脚本 > 运行脚本文件…**（File > Scripts > Run Script File…）
-2. 选择 **`LayerAboveTools.jsx`**。
+</details>
 
-此时以**浮动面板**打开，不依赖 `ScriptUI Panels` 目录；适合试用或不想重启 AE 时快速验证。
+## 四个按钮
 
----
+新层会插在最上方的选中层之上。比如选中第 2、5、7 层，新层就放在原来第 1 层和第 2 层之间。
 
-## 面板按钮
+| 按钮 | 用法 |
+| :--- | :--- |
+| **Adjustment** | 新建一个调整层，从所选图层的最早入点延伸到最晚出点，覆盖中间的空隙。 |
+| **Black Solid** | 新建与合成同尺寸的纯黑固态层，入点和出点对齐最上方的选中层。 |
+| **Parent to Null** | 新建与最上方选中层等长的空对象，把所有选中层绑定到它，方便一起移动或缩放。 |
+| **1-Frame Adj.** | 在播放头处创建一帧调整层，无需选中图层。想做闪白，可以给这一帧加曝光效果。 |
 
-面板顶部显示 **Layer Above Tools**。鼠标悬停在按钮上可查看简短的英文提示。
+> **调色时注意**　选区决定调整层的位置和时长。[调整层上的效果](https://helpx.adobe.com/cn/after-effects/desktop/work-with-layers/create-layers/creating-layers.html)也会影响下方未选中的可见图层。
 
-### 1. Adjustment（等长调整图层）
+<details>
+<summary><strong>面板缩写和标签颜色</strong></summary>
 
-- **条件**：已打开一个**合成**；时间轴上**至少选中一个图层**。
-- **结果**：在最上方的选中图层正上方新建**一个**调整层。单选时与该层等长。多选时从所有选中图层的最早入点延伸到最晚出点，中间的空隙也会覆盖。
+面板变窄时，四个按钮会缩写成 `Adj`、`Black`、`Null`、`1F` 等短标签。悬停可以查看完整用途，拉宽后会恢复全称。
 
-### 2. Black Solid（黑色固态层）
+两种调整层都读取 AE **首选项 → 标签** 中的默认调整层颜色。修改设置后，新建的调整层会跟着变化。
 
-- **条件**：同上，须选中图层。
-- 在参考层上方新建与合成同尺寸的纯黑色固态层，时长与参考层对齐。
-
-### 3. Parent to Null（绑定空对象）
-
-选中一个或多个图层，在最上方的选中图层之上新建等长空对象，并将所有选中图层设为它的子层。
-
-### 4. 1-Frame Adj.（单帧调整图层）
-
-- **条件**：须打开合成。
-- **可选**：若选中图层，新层会插在该层**上方**；**未选中**也可执行，仅在当前时间插入单帧层。
-- **结果**：`inPoint = 当前时间`，`outPoint = 当前时间 + 一帧`。
-
----
-
-## 行为细则（建议通读）
-
-### 参考图层：多选时选谁？
-
-时间轴上**多个图层被选中**时，脚本取「**堆叠上最靠上**」的那一个已选图层作为参考：
-
-- 即：**图层索引最小**（在合成中越靠上）的已选层。
-- 对于**等长调整图层**，参考层只决定插入位置，时间范围由所有选中图层共同决定。
-
-### 调整图层在旧版 AE 上的实现
-
-- 使用 **`comp.layers.addSolid`** 创建与合成同宽高的固态层，再设 **`layer.adjustmentLayer = true`**。
-- 图层在「时间线」里可能显示为固态层图标，但**合成内效果**为调整层逻辑。
-
-### 撤销
-
-每次点击按钮会 `beginUndoGroup` / `endUndoGroup`，撤销名称与操作对应（如「上方创建调整图层」等）。
-
----
-
-## 界面与交互说明
-
-- 面板变窄时，标题和按钮按可用宽度自动缩写，拉宽后恢复全称。悬停可查看完整用途。
-- 面板高度小于 170 px 时暂时隐藏标题，为四个按钮留出空间。
-- 按钮沿用 AE 原生字体和主题配色，随面板高度等比分配空间，单个按钮最高 88 px。
-- 浮动窗口默认尺寸为 300 × 360 px，最小尺寸为 56 × 120 px。
-
----
-
-## 常见问题
-
-**Q：面板打开后一片空白？**  
-A：请使用本仓库**当前版本**脚本；确保已执行 `layout.layout(true)` / `resize`（本脚本已包含）。若仍异常，可尝试「运行脚本文件」方式对比是否为面板宿主问题。
-
-**Q：点调整图层相关按钮报错「addAdjLayer 未定义」？**  
-A：请更新到本仓库版本；已改为 `addSolid` + `adjustmentLayer`。
-
-**Q：提示先打开合成 / 先选中图层？**  
-A：前三个按钮需要打开合成并选中图层。**1-Frame Adj.** 只需要打开合成，选中图层仅影响叠放顺序。
-
-**Q：想改默认图层名 / 颜色？**  
-A：等长和单帧调整图层都使用 AE「首选项 → 标签」中为调整图层设置的默认标签颜色，修改后对新建的调整图层生效。要更改图层名或固态层的填充色，可编辑 `panels/LayerAboveTools.jsx` 中 `createAdjustmentLayer`、`addSolid` 的参数。
-
----
-
-## 仓库结构
-
-```text
-LayerAbove/
-├── README.md                 # 本说明
-├── .gitignore
-├── panels/
-│   └── LayerAboveTools.jsx   # 主脚本（面板 + 浮动窗共用）
-├── lib/                      # 预留
-├── scripts/                  # 预留
-└── snippets/                 # 预留
-```
-
----
-
-## 参与与许可
-
-- **问题与建议**：欢迎通过 [Issues](https://github.com/Zhiruosama/LayerAbove/issues) 反馈（附上 AE 版本、系统、复现步骤更佳）。
-- **许可**：若仓库根目录未包含 `LICENSE` 文件，使用前请自行视需要补充许可证条款。
-
----
-
-<div align="center">
-
-**LayerAbove** · 少点重复操作，多点时间做画面
-
-</div>
+</details>
