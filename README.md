@@ -1,7 +1,5 @@
 <h1 align="center"><img src="docs/icon.svg" alt="" width="36" align="absmiddle"> LayerAbove</h1>
 
-<p align="center">在 After Effects 里，一键给多个镜头加调整层。</p>
-
 <p align="center">
   <a href="./panels/LayerAboveTools.jsx"><strong>获取 JSX 脚本</strong></a> &nbsp;·&nbsp;
   <a href="#快速开始">快速开始</a> &nbsp;·&nbsp;
