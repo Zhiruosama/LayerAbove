@@ -55,6 +55,18 @@
       duration
     );
     lyr.adjustmentLayer = true;
+    // addSolid 会沿用固态层标签，转为调整层后按 AE 的当前偏好设置标签。
+    try {
+      var section = "Label Preference Indices Section 5";
+      var key = "Adjustment Label Index 2";
+      var prefType = PREFType.PREF_Type_MACHINE_INDEPENDENT;
+      if (app.preferences.havePref(section, key, prefType)) {
+        var label = app.preferences.getPrefAsLong(section, key, prefType);
+        if (label >= 0 && label <= 16) lyr.label = label;
+      }
+    } catch (eLabel) {
+      // 无法读取偏好时保留原标签，继续创建调整层。
+    }
     return lyr;
   }
 

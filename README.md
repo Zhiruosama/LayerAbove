@@ -135,7 +135,7 @@ A：请更新到本仓库版本；已改为 `addSolid` + `adjustmentLayer`。
 A：前两个按钮必须**有合成且有选中图层**；第三个按钮**仅需合成**，选中图层仅影响叠放顺序。
 
 **Q：想改默认图层名 / 颜色？**  
-A：直接编辑 `panels/LayerAboveTools.jsx` 中 `createAdjustmentLayer`、`addSolid` 的参数即可。
+A：等长和单帧调整图层都使用 AE「首选项 → 标签」中为调整图层设置的默认标签颜色，修改后对新建的调整图层生效。要更改图层名或固态层的填充色，可编辑 `panels/LayerAboveTools.jsx` 中 `createAdjustmentLayer`、`addSolid` 的参数。
 
 ---
 
