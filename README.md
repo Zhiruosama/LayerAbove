@@ -73,7 +73,7 @@ C:\Program Files\Adobe\Adobe After Effects 20xx\Support Files\Scripts\ScriptUI P
 
 ## 面板按钮
 
-面板顶部显示 **Layer Above Tools** 和 **Selected Layers or Current Time**。鼠标悬停在按钮上可查看简短的英文提示。
+面板顶部显示 **Layer Above Tools**。鼠标悬停在按钮上可查看简短的英文提示。
 
 ### 1. Adjustment（等长调整图层）
 
@@ -119,12 +119,10 @@ C:\Program Files\Adobe\Adobe After Effects 20xx\Support Files\Scripts\ScriptUI P
 
 ## 界面与交互说明
 
-- **按钮高度**：随面板**垂直高度**在约 **42～88 px** 间变化；过小时有默认高度，保证可点。
-- 四个按钮使用 AE 原生的字体和主题配色。
-- **悬停提示**：各按钮带 `helpTip`，鼠标悬停可查看完整说明。
-- **浮动窗口模式**：默认建议尺寸约 **300×320**，最小约 **260×240**（仅「运行脚本文件」打开的窗口；停靠面板由 AE 布局决定）。
-
-> **技术说明**：根容器未使用自定义 `onDraw` 全屏铺底，以避免部分 Windows / AE 组合下子控件不绘制的问题；布局避免中间区域「零高度」导致整块空白。
+- 面板变窄时，标题和按钮按可用宽度自动缩写，拉宽后恢复全称。悬停可查看完整用途。
+- 面板高度小于 170 px 时暂时隐藏标题，为四个按钮留出空间。
+- 按钮沿用 AE 原生字体和主题配色，随面板高度等比分配空间，单个按钮最高 88 px。
+- 浮动窗口默认尺寸为 300 × 360 px，最小尺寸为 56 × 120 px。
 
 ---
 

@@ -194,19 +194,9 @@
     var isPanel = root instanceof Panel;
     var panelTitle = "Layer Above Tools";
     var w = isPanel ? root : new Window("palette", panelTitle, undefined, { resizeable: true });
-    w.orientation = "column";
-    w.alignChildren = ["fill", "top"];
-    w.spacing = 0;
-    w.margins = [18, 16, 18, 16];
-
-    var head = w.add("group");
-    head.orientation = "column";
-    head.alignChildren = ["fill", "top"];
-    head.spacing = 4;
-    head.margins = [0, 0, 0, 14];
-
-    var title = head.add("statictext", undefined, panelTitle);
+    var title = w.add("statictext", undefined, panelTitle);
     title.justify = "center";
+    title.helpTip = panelTitle;
     try {
       title.graphics.font = ScriptUI.newFont(
         "dialog",
@@ -215,72 +205,76 @@
       );
     } catch (eTf) {}
 
-    var sub = head.add("statictext", undefined, "Selected Layers or Current Time");
-    sub.justify = "center";
-    try {
-      sub.graphics.font = ScriptUI.newFont(
-        "dialog",
-        11,
-        ScriptUI.FontStyle.REGULAR
-      );
-    } catch (eSf) {}
+    // 按当前字体预先测量各档文字，缩放时选用能完整显示的最长一项。
+    function responsiveLabel(control, labels) {
+      var widths = [];
+      for (var i = 0; i < labels.length; i++) {
+        var width = 0;
+        try {
+          width = control.graphics.measureString(labels[i]).width;
+        } catch (eMeasure) {}
+        widths.push(width || labels[i].length * 9);
+      }
+      return function (available) {
+        var j = 0;
+        while (j < labels.length - 1 && widths[j] > available) j++;
+        if (control.text !== labels[j]) control.text = labels[j];
+      };
+    }
 
-    var body = w.add("group");
-    body.orientation = "column";
-    body.alignChildren = ["fill", "top"];
-    body.spacing = 10;
+    var fitTitle = responsiveLabel(title, [panelTitle, "Layer Above", "LA"]);
+    var buttons = [];
 
-    var btnAdj = body.add("button", undefined, "Adjustment");
-    btnAdj.helpTip = "Add one adjustment layer spanning the selection.";
+    function addButton(labels, tip, action) {
+      var button = w.add("button", undefined, labels[0]);
+      button.minimumSize = [0, 0];
+      button.helpTip = tip;
+      button.onClick = action;
+      buttons.push({ control: button, fit: responsiveLabel(button, labels) });
+    }
 
-    var btnSolid = body.add("button", undefined, "Black Solid");
-    btnSolid.helpTip = "Match the timing of the top selected layer.";
-
-    var btnNull = body.add("button", undefined, "Parent to Null");
-    btnNull.helpTip = "Parent selected layers to a new null.";
-
-    var btnOneFrame = body.add("button", undefined, "1-Frame Adj.");
-    btnOneFrame.helpTip = "Add a one-frame adjustment layer at the playhead.";
-
-    var buttons = [btnAdj, btnSolid, btnNull, btnOneFrame];
+    addButton(["Adjustment", "Adj", "A"],
+      "Add one adjustment layer spanning the selection.", onAddAdjustmentAbove);
+    addButton(["Black Solid", "Black", "Blk", "B"],
+      "Match a black solid to the top selected layer.", onAddSolidAbove);
+    addButton(["Parent to Null", "Null", "N"],
+      "Parent selected layers to a new null.", onAddNullAboveAndParent);
+    addButton(["1-Frame Adj.", "1 Frame", "1F", "1"],
+      "Add a one-frame adjustment layer at the playhead.", onAddSingleFrameAdjAtCTI);
 
     function syncLayout() {
-      var ch = w.size.height;
-      var cw = w.size.width;
-      var btnH = 48;
-      if (cw >= 40 && ch >= 80) {
-        var headerHeight = head.size && head.size.height > 0 ? head.size.height : 56;
-        var gaps = body.spacing * (buttons.length - 1);
-        var available = ch - w.margins.top - w.margins.bottom - headerHeight - gaps;
-        btnH = Math.floor(available / buttons.length);
-        if (btnH < 42) btnH = 42;
-        if (btnH > 88) btnH = 88;
+      var cw = w.size && w.size.width > 0 ? w.size.width : 300;
+      var ch = w.size && w.size.height > 0 ? w.size.height : 360;
+      var side = Math.min(18, Math.floor(cw / 16));
+      var pad = ch >= 280 ? 16 : ch >= 190 ? 8 : 4;
+      var gap = ch >= 280 ? 10 : ch >= 190 ? 6 : 3;
+      var top = pad;
+      var width = cw - side * 2;
+
+      var showTitle = ch >= 170;
+      title.visible = showTitle;
+      if (showTitle) {
+        fitTitle(width - 6);
+        title.bounds = [side, top, cw - side, top + 24];
+        top += 24 + gap;
       }
+
+      var available = ch - top - pad - gap * (buttons.length - 1);
+      var btnH = Math.max(1, Math.min(88, Math.floor(available / buttons.length)));
       for (var i = 0; i < buttons.length; i++) {
-        buttons[i].preferredSize = [-1, btnH];
-        buttons[i].minimumSize = [0, 40];
+        buttons[i].fit(width - 24);
+        buttons[i].control.bounds = [side, top, cw - side, top + btnH];
+        top += btnH + gap;
       }
     }
-
-    btnAdj.onClick = onAddAdjustmentAbove;
-    btnSolid.onClick = onAddSolidAbove;
-    btnNull.onClick = onAddNullAboveAndParent;
-    btnOneFrame.onClick = onAddSingleFrameAdjAtCTI;
-
-    w.onResizing = w.onResize = function () {
-      syncLayout();
-      this.layout.resize();
-    };
-
-    w.layout.layout(true);
-    syncLayout();
-    w.layout.resize();
-    syncLayout();
 
     if (!isPanel) {
-      w.preferredSize = [300, 360];
-      w.minimumSize = [260, 260];
+      w.minimumSize = [56, 120];
+      w.size = [300, 360];
     }
+    w.layout = { layout: syncLayout, resize: syncLayout };
+    w.onResizing = w.onResize = syncLayout;
+    w.layout.layout(true);
 
     return w;
   }
